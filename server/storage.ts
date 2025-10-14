@@ -196,6 +196,119 @@ export class MemStorage implements IStorage {
     ];
 
     waveRules.forEach(rule => this.createAiRule(rule));
+
+    // Create default labor tasks with activity types and scheduled times
+    const now = new Date();
+    const workers = Array.from(this.workers.values());
+    
+    const defaultTasks: InsertLaborTask[] = [
+      {
+        name: "Load Pallet A-123",
+        description: "Load pallets from Zone A to outbound dock",
+        activityType: "loading",
+        priority: "high",
+        status: "in-progress",
+        assignedWorkerId: workers[0]?.id || null,
+        assignedBy: "ai",
+        zone: "Zone A",
+        bay: "Bay 1",
+        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 8, 0),
+        estimatedDuration: 45
+      },
+      {
+        name: "Putaway Inventory B-456",
+        description: "Move incoming inventory to storage locations",
+        activityType: "putaway",
+        priority: "medium",
+        status: "in-progress",
+        assignedWorkerId: workers[1]?.id || null,
+        assignedBy: "ai",
+        zone: "Zone B",
+        bay: "Bay 3",
+        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 9, 0),
+        estimatedDuration: 60
+      },
+      {
+        name: "Pick Orders Wave-001",
+        description: "Pick items for order wave 001",
+        activityType: "picking",
+        priority: "high",
+        status: "pending",
+        assignedWorkerId: workers[2]?.id || null,
+        assignedBy: "ai",
+        zone: "Zone A",
+        bay: null,
+        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 10, 0),
+        estimatedDuration: 90
+      },
+      {
+        name: "Unload Truck T-789",
+        description: "Unload incoming truck shipment",
+        activityType: "unloading",
+        priority: "high",
+        status: "in-progress",
+        assignedWorkerId: workers[3]?.id || null,
+        assignedBy: "ai",
+        zone: "Zone C",
+        bay: "Bay 2",
+        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 8, 30),
+        estimatedDuration: 75
+      },
+      {
+        name: "Load Shipment S-321",
+        description: "Load pallets for outbound shipment",
+        activityType: "loading",
+        priority: "medium",
+        status: "pending",
+        assignedWorkerId: workers[4]?.id || null,
+        assignedBy: "manual",
+        zone: "Zone B",
+        bay: "Bay 4",
+        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 11, 0),
+        estimatedDuration: 50
+      },
+      {
+        name: "Pick Orders Wave-002",
+        description: "Pick items for order wave 002",
+        activityType: "picking",
+        priority: "medium",
+        status: "pending",
+        assignedWorkerId: workers[0]?.id || null,
+        assignedBy: "ai",
+        zone: "Zone A",
+        bay: null,
+        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 13, 0),
+        estimatedDuration: 80
+      },
+      {
+        name: "Putaway Stock P-999",
+        description: "Store received items in designated locations",
+        activityType: "putaway",
+        priority: "low",
+        status: "pending",
+        assignedWorkerId: workers[1]?.id || null,
+        assignedBy: "ai",
+        zone: "Zone B",
+        bay: "Bay 5",
+        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 14, 0),
+        estimatedDuration: 40
+      },
+      {
+        name: "Unload Delivery D-555",
+        description: "Unload delivery truck",
+        activityType: "unloading",
+        priority: "medium",
+        status: "pending",
+        assignedWorkerId: workers[2]?.id || null,
+        assignedBy: "ai",
+        zone: "Zone C",
+        bay: "Bay 6",
+        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 15, 0),
+        estimatedDuration: 65
+      }
+    ];
+
+    defaultTasks.forEach(task => this.createLaborTask(task));
   }
 
   // Users
