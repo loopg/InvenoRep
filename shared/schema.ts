@@ -26,12 +26,14 @@ export const laborTasks = pgTable("labor_tasks", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
   description: text("description"),
+  activityType: text("activity_type").notNull().default("loading"), // loading, putaway, picking, unloading
   priority: text("priority").notNull().default("medium"), // low, medium, high
   status: text("status").notNull().default("pending"), // pending, in-progress, completed
   assignedWorkerId: varchar("assigned_worker_id").references(() => workers.id),
   assignedBy: text("assigned_by").notNull().default("ai"), // ai, manual
   zone: text("zone").notNull(),
   bay: text("bay"),
+  scheduledTime: timestamp("scheduled_time").notNull().defaultNow(),
   estimatedDuration: integer("estimated_duration"), // in minutes
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
