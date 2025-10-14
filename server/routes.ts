@@ -6,6 +6,7 @@ import {
   insertLaborTaskSchema, 
   insertTruckSchema,
   insertDockScheduleSchema,
+  insertOrderWaveSchema,
   insertAiRuleSchema,
   insertChatMessageSchema
 } from "@shared/schema";
@@ -140,6 +141,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ success: true });
     } catch (error) {
       res.status(500).json({ error: "Failed to delete dock schedule" });
+    }
+  });
+
+  // Order Waves
+  app.get("/api/order-waves", async (req, res) => {
+    try {
+      const waves = await storage.getOrderWaves();
+      res.json(waves);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch order waves" });
+    }
+  });
+
+  app.post("/api/order-waves", async (req, res) => {
+    try {
+      const validatedData = insertOrderWaveSchema.parse(req.body);
+      const wave = await storage.createOrderWave(validatedData);
+      res.json(wave);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid order wave data" });
+    }
+  });
+
+  app.put("/api/order-waves/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const wave = await storage.updateOrderWave(id, req.body);
+      if (!wave) {
+        return res.status(404).json({ error: "Order wave not found" });
+      }
+      res.json(wave);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to update order wave" });
+    }
+  });
+
+  app.delete("/api/order-waves/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const deleted = await storage.deleteOrderWave(id);
+      if (!deleted) {
+        return res.status(404).json({ error: "Order wave not found" });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete order wave" });
     }
   });
 
