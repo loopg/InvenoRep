@@ -2,7 +2,7 @@
 
 ## Overview
 
-This is a full-stack web application for managing warehouse operations with AI-powered automation. The system handles labor task assignments, dock scheduling, and worker management through an intelligent AI agent that can optimize workflows based on configurable rules. Built with a modern React frontend and Express backend, it provides real-time dashboards for operations managers to monitor and control warehouse activities.
+This is a full-stack web application for managing warehouse operations with AI-powered automation. The system handles labor task assignments, dock scheduling, order wave creation, and worker management through an intelligent AI agent that can optimize workflows based on configurable rules. Built with a modern React frontend and Express backend, it provides real-time dashboards for operations managers to monitor and control warehouse activities.
 
 ## User Preferences
 
@@ -21,9 +21,9 @@ Preferred communication style: Simple, everyday language.
 **Routing**: Wouter for lightweight client-side routing. The application currently has a single main dashboard route.
 
 **Component Structure**:
-- **Dashboard Layout**: Tab-based interface switching between Labor Management and Dock Scheduling views
+- **Dashboard Layout**: Tab-based interface switching between Labor Management, Dock Scheduling, and Order Wave Creation views
 - **Shared Components**: Reusable UI components in `client/src/components/ui/` following the shadcn/ui pattern
-- **Feature Components**: Domain-specific components in `client/src/components/dashboard/` including task tables, schedule tables, AI chat panel, and rules management
+- **Feature Components**: Domain-specific components in `client/src/components/dashboard/` including task tables, schedule tables, wave tables, AI chat panel, and rules management
 
 **Design Pattern**: Composition-based architecture where complex views are built from smaller, focused components. Data fetching happens at the page level and is passed down to presentational components.
 
@@ -56,7 +56,8 @@ Preferred communication style: Simple, everyday language.
 - **laborTasks**: Work assignments with priority, status, and worker assignments
 - **trucks**: Vehicle tracking for inbound/outbound logistics
 - **dockSchedules**: Time-slotted dock assignments linked to trucks
-- **aiRules**: Configurable automation rules for the AI agent
+- **orderWaves**: Order batching and wave management with priority, status, and order counts
+- **aiRules**: Configurable automation rules for the AI agent (supports labor, scheduling, and wave types)
 - **chatMessages**: Conversation history with the AI assistant
 
 **Migrations**: Managed through drizzle-kit with migrations output to `./migrations` directory. Schema changes are pushed using `npm run db:push`.

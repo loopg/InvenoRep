@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import type { Worker, LaborTask, DockSchedule, OrderWave, AiRule } from "@shared/schema";
 import DashboardHeader from "@/components/dashboard/header";
 import LaborTab from "@/components/dashboard/labor-tab";
 import SchedulingTab from "@/components/dashboard/scheduling-tab";
@@ -10,23 +11,23 @@ export default function Dashboard() {
   const [activeTab, setActiveTab] = useState<"labor" | "scheduling" | "waves">("labor");
 
   // Fetch initial data
-  const { data: workers } = useQuery({
+  const { data: workers } = useQuery<Worker[]>({
     queryKey: ["/api/workers"],
   });
 
-  const { data: laborTasks } = useQuery({
+  const { data: laborTasks } = useQuery<LaborTask[]>({
     queryKey: ["/api/labor-tasks"],
   });
 
-  const { data: dockSchedules } = useQuery({
+  const { data: dockSchedules } = useQuery<DockSchedule[]>({
     queryKey: ["/api/dock-schedules"],
   });
 
-  const { data: orderWaves } = useQuery({
+  const { data: orderWaves } = useQuery<OrderWave[]>({
     queryKey: ["/api/order-waves"],
   });
 
-  const { data: aiRules } = useQuery({
+  const { data: aiRules } = useQuery<AiRule[]>({
     queryKey: ["/api/ai-rules"],
   });
 
