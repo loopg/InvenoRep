@@ -75,6 +75,21 @@ export const aiRules = pgTable("ai_rules", {
   lastExecuted: timestamp("last_executed"),
 });
 
+// Order waves table
+export const orderWaves = pgTable("order_waves", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  waveName: text("wave_name").notNull(),
+  waveNumber: text("wave_number").notNull().unique(),
+  priority: text("priority").notNull().default("medium"), // low, medium, high
+  status: text("status").notNull().default("pending"), // pending, in-progress, completed
+  zone: text("zone").notNull(),
+  orderCount: integer("order_count").notNull().default(0),
+  assignedBy: text("assigned_by").notNull().default("ai"), // ai, manual
+  estimatedDuration: integer("estimated_duration"), // in minutes
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Chat messages table
 export const chatMessages = pgTable("chat_messages", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -118,6 +133,12 @@ export const insertAiRuleSchema = createInsertSchema(aiRules).omit({
   lastExecuted: true,
 });
 
+export const insertOrderWaveSchema = createInsertSchema(orderWaves).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export const insertChatMessageSchema = createInsertSchema(chatMessages).omit({
   id: true,
   timestamp: true,
@@ -138,6 +159,9 @@ export type Truck = typeof trucks.$inferSelect;
 
 export type InsertDockSchedule = z.infer<typeof insertDockScheduleSchema>;
 export type DockSchedule = typeof dockSchedules.$inferSelect;
+
+export type InsertOrderWave = z.infer<typeof insertOrderWaveSchema>;
+export type OrderWave = typeof orderWaves.$inferSelect;
 
 export type InsertAiRule = z.infer<typeof insertAiRuleSchema>;
 export type AiRule = typeof aiRules.$inferSelect;
