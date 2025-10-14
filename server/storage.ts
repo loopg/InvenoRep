@@ -9,6 +9,8 @@ import {
   type InsertTruck,
   type DockSchedule,
   type InsertDockSchedule,
+  type OrderWave,
+  type InsertOrderWave,
   type AiRule,
   type InsertAiRule,
   type ChatMessage,
@@ -47,6 +49,13 @@ export interface IStorage {
   updateDockSchedule(id: string, schedule: Partial<DockSchedule>): Promise<DockSchedule | undefined>;
   deleteDockSchedule(id: string): Promise<boolean>;
 
+  // Order Waves
+  getOrderWaves(): Promise<OrderWave[]>;
+  getOrderWave(id: string): Promise<OrderWave | undefined>;
+  createOrderWave(wave: InsertOrderWave): Promise<OrderWave>;
+  updateOrderWave(id: string, wave: Partial<OrderWave>): Promise<OrderWave | undefined>;
+  deleteOrderWave(id: string): Promise<boolean>;
+
   // AI Rules
   getAiRules(): Promise<AiRule[]>;
   getAiRule(id: string): Promise<AiRule | undefined>;
@@ -65,6 +74,7 @@ export class MemStorage implements IStorage {
   private laborTasks: Map<string, LaborTask>;
   private trucks: Map<string, Truck>;
   private dockSchedules: Map<string, DockSchedule>;
+  private orderWaves: Map<string, OrderWave>;
   private aiRules: Map<string, AiRule>;
   private chatMessages: Map<string, ChatMessage>;
 
@@ -74,6 +84,7 @@ export class MemStorage implements IStorage {
     this.laborTasks = new Map();
     this.trucks = new Map();
     this.dockSchedules = new Map();
+    this.orderWaves = new Map();
     this.aiRules = new Map();
     this.chatMessages = new Map();
 
@@ -152,6 +163,39 @@ export class MemStorage implements IStorage {
     ];
 
     defaultRules.forEach(rule => this.createAiRule(rule));
+
+    // Create default order wave rules
+    const waveRules: InsertAiRule[] = [
+      {
+        name: "Batch Similar Orders",
+        description: "Group orders from the same zone into waves for efficiency",
+        type: "waves",
+        condition: JSON.stringify({ zone: "same", min_orders: 5 }),
+        action: JSON.stringify({ batch: true }),
+        isActive: true,
+        priority: 1
+      },
+      {
+        name: "Priority Wave Creation",
+        description: "Create high-priority waves immediately when urgent orders arrive",
+        type: "waves",
+        condition: JSON.stringify({ priority: "high", urgent: true }),
+        action: JSON.stringify({ create_immediately: true }),
+        isActive: true,
+        priority: 1
+      },
+      {
+        name: "Optimize Wave Size",
+        description: "Keep waves between 10-30 orders for optimal picking efficiency",
+        type: "waves",
+        condition: JSON.stringify({ order_count: "10-30" }),
+        action: JSON.stringify({ optimize_size: true }),
+        isActive: true,
+        priority: 2
+      }
+    ];
+
+    waveRules.forEach(rule => this.createAiRule(rule));
   }
 
   // Users
@@ -283,6 +327,40 @@ export class MemStorage implements IStorage {
 
   async deleteDockSchedule(id: string): Promise<boolean> {
     return this.dockSchedules.delete(id);
+  }
+
+  // Order Waves
+  async getOrderWaves(): Promise<OrderWave[]> {
+    return Array.from(this.orderWaves.values());
+  }
+
+  async getOrderWave(id: string): Promise<OrderWave | undefined> {
+    return this.orderWaves.get(id);
+  }
+
+  async createOrderWave(insertWave: InsertOrderWave): Promise<OrderWave> {
+    const id = randomUUID();
+    const wave: OrderWave = { 
+      ...insertWave, 
+      id,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.orderWaves.set(id, wave);
+    return wave;
+  }
+
+  async updateOrderWave(id: string, wave: Partial<OrderWave>): Promise<OrderWave | undefined> {
+    const existing = this.orderWaves.get(id);
+    if (!existing) return undefined;
+    
+    const updated = { ...existing, ...wave, updatedAt: new Date() };
+    this.orderWaves.set(id, updated);
+    return updated;
+  }
+
+  async deleteOrderWave(id: string): Promise<boolean> {
+    return this.orderWaves.delete(id);
   }
 
   // AI Rules

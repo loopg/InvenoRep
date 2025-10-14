@@ -65,7 +65,7 @@ export const aiRules = pgTable("ai_rules", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
   description: text("description").notNull(),
-  type: text("type").notNull(), // labor, scheduling
+  type: text("type").notNull(), // labor, scheduling, waves
   condition: text("condition").notNull(), // JSON string of conditions
   action: text("action").notNull(), // JSON string of actions
   isActive: boolean("is_active").notNull().default(true),
