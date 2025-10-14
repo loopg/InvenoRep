@@ -5,7 +5,7 @@ import { apiRequest } from "@/lib/queryClient";
 
 interface RulesSectionProps {
   rules: AiRule[];
-  type: "labor" | "scheduling";
+  type: "labor" | "scheduling" | "waves";
 }
 
 export default function RulesSection({ rules, type }: RulesSectionProps) {
@@ -41,8 +41,8 @@ export default function RulesSection({ rules, type }: RulesSectionProps) {
     }
   };
 
-  const title = type === "labor" ? "Active AI Rules" : "Active Scheduling Rules";
-  const testId = type === "labor" ? "labor-rules-section" : "scheduling-rules-section";
+  const title = type === "labor" ? "Active AI Rules" : type === "scheduling" ? "Active Scheduling Rules" : "Active Wave Rules";
+  const testId = type === "labor" ? "labor-rules-section" : type === "scheduling" ? "scheduling-rules-section" : "waves-rules-section";
 
   return (
     <div className="bg-card rounded-lg border border-border shadow-sm mb-6" data-testid={testId}>
@@ -70,7 +70,7 @@ export default function RulesSection({ rules, type }: RulesSectionProps) {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
             <p className="text-lg font-medium text-muted-foreground">No rules configured</p>
-            <p className="text-sm text-muted-foreground">Create rules to automate {type === "labor" ? "labor assignments" : "dock scheduling"}.</p>
+            <p className="text-sm text-muted-foreground">Create rules to automate {type === "labor" ? "labor assignments" : type === "scheduling" ? "dock scheduling" : "order wave creation"}.</p>
           </div>
         ) : (
           <div className="space-y-3">
