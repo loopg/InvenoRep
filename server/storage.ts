@@ -905,6 +905,16 @@ export class MemStorage implements IStorage {
       { orderNumber: "ORD-5006", waveId: wave5Id, customerName: "Delivered Logistics", itemCount: 11, priority: "medium", zone: "Zone C", destination: "Warehouse 12", status: "shipped" }
     ];
     wave5Orders.forEach(order => this.createOrder(order));
+
+    // Walmart orders (no wave assigned initially - will be assigned by AI)
+    const walmartOrders: InsertOrder[] = [
+      { orderNumber: "ORD-W001", waveId: null, customerName: "Walmart", itemCount: 25, priority: "high", zone: "Zone A", destination: "Walmart DC-1", status: "pending" },
+      { orderNumber: "ORD-W002", waveId: null, customerName: "Walmart", itemCount: 18, priority: "high", zone: "Zone B", destination: "Walmart DC-2", status: "pending" },
+      { orderNumber: "ORD-W003", waveId: null, customerName: "Walmart", itemCount: 30, priority: "high", zone: "Zone A", destination: "Walmart DC-1", status: "pending" },
+      { orderNumber: "ORD-W004", waveId: null, customerName: "Walmart", itemCount: 22, priority: "high", zone: "Zone C", destination: "Walmart DC-3", status: "pending" },
+      { orderNumber: "ORD-W005", waveId: null, customerName: "Walmart", itemCount: 15, priority: "high", zone: "Zone B", destination: "Walmart DC-2", status: "pending" }
+    ];
+    walmartOrders.forEach(order => this.createOrder(order));
   }
 
   // Users
