@@ -76,23 +76,16 @@ export default function ScheduleTable({ dockSchedules }: ScheduleTableProps) {
               dockSchedules.map((schedule) => (
                 <tr key={schedule.id} className="hover:bg-muted/20 transition-colors" data-testid={`schedule-row-${schedule.id}`}>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="flex items-center space-x-2">
-                      <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-                        <span className="text-sm font-bold text-primary-foreground">
-                          {schedule.dockId}
-                        </span>
-                      </div>
-                      <span className="text-sm font-medium text-foreground">Dock {schedule.dockId}</span>
-                    </div>
+                    <span className="text-sm font-medium text-foreground">{schedule.dockId}</span>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <p className="text-sm font-mono text-foreground" data-testid={`text-truck-id-${schedule.id}`}>
-                      {truckMap.get(schedule.truckId)?.truckId || 'N/A'}
+                      {schedule.truckId ? (truckMap.get(schedule.truckId)?.truckId || 'N/A') : 'N/A'}
                     </p>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <p className="text-sm text-foreground" data-testid={`text-carrier-${schedule.id}`}>
-                      {truckMap.get(schedule.truckId)?.carrierName || 'Unknown Carrier'}
+                      {schedule.truckId ? (truckMap.get(schedule.truckId)?.carrierName || 'Unknown Carrier') : 'Unknown Carrier'}
                     </p>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
