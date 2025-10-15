@@ -12,7 +12,7 @@ export default function DashboardHeader() {
               </div>
               <div>
                 <h1 className="text-xl font-bold text-foreground" data-testid="title">Inveno Dashboard</h1>
-                <p className="text-sm text-muted-foreground">Automated Labor & Scheduling Management</p>
+                <p className="text-sm text-muted-foreground">Your AI Autopilot</p>
               </div>
             </div>
           </div>
