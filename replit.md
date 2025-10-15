@@ -23,9 +23,11 @@ Preferred communication style: Simple, everyday language.
 **Component Structure**:
 - **Dashboard Layout**: Tab-based interface switching between Labor Management, Dock Scheduling, and Order Wave Creation views
 - **Shared Components**: Reusable UI components in `client/src/components/ui/` following the shadcn/ui pattern
-- **Feature Components**: Domain-specific components in `client/src/components/dashboard/` including task tables, schedule tables, wave tables, AI chat panel, and rules management
+- **Feature Components**: Domain-specific components in `client/src/components/dashboard/` including Gantt chart labor schedule, schedule tables, wave tables, AI chat panel, and rules management
 
 **Design Pattern**: Composition-based architecture where complex views are built from smaller, focused components. Data fetching happens at the page level and is passed down to presentational components.
+
+**Labor Schedule Visualization**: The labor tasking tab uses a Gantt chart view showing worker schedules from 8 AM to 12 PM. Tasks are displayed as horizontal bars positioned by scheduled time, with widths representing duration (rounded to nearest hour). Color coding represents activity types (Loading, Putaway, Picking, Unloading) without status indicators.
 
 ### Backend Architecture
 
