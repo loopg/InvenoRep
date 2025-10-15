@@ -22,6 +22,7 @@ export default function AIPanel() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/chat-messages"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/order-waves"] });
       setMessage("");
     },
   });
@@ -113,7 +114,7 @@ export default function AIPanel() {
                   <p className="text-sm text-foreground whitespace-pre-wrap">{msg.message}</p>
                 </div>
                 <p className="text-xs text-muted-foreground mt-1">
-                  {msg.timestamp?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  {msg.timestamp && new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </p>
               </div>
             </div>
