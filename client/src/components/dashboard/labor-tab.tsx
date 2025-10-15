@@ -1,5 +1,5 @@
 import type { Worker, LaborTask, AiRule } from "@shared/schema";
-import HourlyLaborView from "./hourly-labor-view";
+import GanttChart from "./gantt-chart";
 import RulesSection from "./rules-section";
 
 interface LaborTabProps {
@@ -69,8 +69,8 @@ export default function LaborTab({ workers, laborTasks, aiRules }: LaborTabProps
       {/* Active Rules Section */}
       <RulesSection rules={aiRules} type="labor" />
 
-      {/* Hourly Labor Schedule */}
-      <HourlyLaborView laborTasks={laborTasks} workers={workers} />
+      {/* Labor Schedule - Gantt Chart */}
+      <GanttChart laborTasks={laborTasks} workers={workers} />
     </div>
   );
 }
