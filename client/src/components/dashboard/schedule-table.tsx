@@ -1,11 +1,17 @@
-import type { DockSchedule } from "@shared/schema";
+import type { DockSchedule, Truck } from "@shared/schema";
 import { Button } from "@/components/ui/button";
+import { useQuery } from "@tanstack/react-query";
 
 interface ScheduleTableProps {
   dockSchedules: DockSchedule[];
 }
 
 export default function ScheduleTable({ dockSchedules }: ScheduleTableProps) {
+  const { data: trucks = [] } = useQuery<Truck[]>({
+    queryKey: ['/api/trucks'],
+  });
+
+  const truckMap = new Map(trucks.map(truck => [truck.id, truck]));
   const getStatusColor = (status: string) => {
     switch (status) {
       case "completed": return "bg-accent/10 text-accent";
@@ -80,12 +86,14 @@ export default function ScheduleTable({ dockSchedules }: ScheduleTableProps) {
                     </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <p className="text-sm font-mono text-foreground">
-                      {schedule.truckId || 'N/A'}
+                    <p className="text-sm font-mono text-foreground" data-testid={`text-truck-id-${schedule.id}`}>
+                      {truckMap.get(schedule.truckId)?.truckId || 'N/A'}
                     </p>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <p className="text-sm text-foreground">Unknown Carrier</p>
+                    <p className="text-sm text-foreground" data-testid={`text-carrier-${schedule.id}`}>
+                      {truckMap.get(schedule.truckId)?.carrierName || 'Unknown Carrier'}
+                    </p>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <p className="text-sm text-foreground">

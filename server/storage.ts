@@ -197,8 +197,186 @@ export class MemStorage implements IStorage {
 
     waveRules.forEach(rule => this.createAiRule(rule));
 
-    // Create default labor tasks with activity types and scheduled times
+    // Create default trucks (inbound and outbound)
+    const defaultTrucks: InsertTruck[] = [
+      {
+        truckId: "TRK-IN-001",
+        carrierId: "CARR-789",
+        carrierName: "Swift Transport",
+        type: "inbound",
+        status: "docked"
+      },
+      {
+        truckId: "TRK-IN-002",
+        carrierId: "CARR-456",
+        carrierName: "National Freight",
+        type: "inbound",
+        status: "in-transit"
+      },
+      {
+        truckId: "TRK-IN-003",
+        carrierId: "CARR-123",
+        carrierName: "Express Logistics",
+        type: "inbound",
+        status: "scheduled"
+      },
+      {
+        truckId: "TRK-IN-004",
+        carrierId: "CARR-890",
+        carrierName: "Prime Delivery",
+        type: "inbound",
+        status: "docked"
+      },
+      {
+        truckId: "TRK-OUT-001",
+        carrierId: "CARR-567",
+        carrierName: "Rapid Ship Co",
+        type: "outbound",
+        status: "scheduled"
+      },
+      {
+        truckId: "TRK-OUT-002",
+        carrierId: "CARR-234",
+        carrierName: "Global Transport",
+        type: "outbound",
+        status: "docked"
+      },
+      {
+        truckId: "TRK-OUT-003",
+        carrierId: "CARR-345",
+        carrierName: "Fast Track Shipping",
+        type: "outbound",
+        status: "in-transit"
+      },
+      {
+        truckId: "TRK-IN-005",
+        carrierId: "CARR-678",
+        carrierName: "Metro Cargo",
+        type: "inbound",
+        status: "scheduled"
+      },
+      {
+        truckId: "TRK-OUT-004",
+        carrierId: "CARR-901",
+        carrierName: "Superior Freight",
+        type: "outbound",
+        status: "scheduled"
+      },
+      {
+        truckId: "TRK-IN-006",
+        carrierId: "CARR-112",
+        carrierName: "Reliable Haulers",
+        type: "inbound",
+        status: "in-transit"
+      }
+    ];
+
+    // Create trucks first
+    const createdTrucks: Truck[] = [];
+    defaultTrucks.forEach(truck => {
+      const id = randomUUID();
+      const createdTruck: Truck = { ...truck, id };
+      this.trucks.set(id, createdTruck);
+      createdTrucks.push(createdTruck);
+    });
+
+    // Create dock schedules for the trucks
     const now = new Date();
+    const defaultDockSchedules: InsertDockSchedule[] = [
+      {
+        dockId: "Dock-A1",
+        truckId: createdTrucks[0].id, // TRK-IN-001 - Swift Transport
+        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 8, 0),
+        estimatedDuration: 90,
+        status: "in-progress",
+        assignedBy: "ai"
+      },
+      {
+        dockId: "Dock-A2",
+        truckId: createdTrucks[1].id, // TRK-IN-002 - National Freight
+        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 9, 30),
+        estimatedDuration: 75,
+        status: "scheduled",
+        assignedBy: "ai"
+      },
+      {
+        dockId: "Dock-B1",
+        truckId: createdTrucks[2].id, // TRK-IN-003 - Express Logistics
+        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 10, 0),
+        estimatedDuration: 60,
+        status: "scheduled",
+        assignedBy: "ai"
+      },
+      {
+        dockId: "Dock-A3",
+        truckId: createdTrucks[3].id, // TRK-IN-004 - Prime Delivery
+        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 8, 30),
+        estimatedDuration: 120,
+        status: "in-progress",
+        assignedBy: "manual"
+      },
+      {
+        dockId: "Dock-C1",
+        truckId: createdTrucks[4].id, // TRK-OUT-001 - Rapid Ship Co
+        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 11, 0),
+        estimatedDuration: 45,
+        status: "scheduled",
+        assignedBy: "ai"
+      },
+      {
+        dockId: "Dock-C2",
+        truckId: createdTrucks[5].id, // TRK-OUT-002 - Global Transport
+        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 9, 0),
+        estimatedDuration: 90,
+        status: "in-progress",
+        assignedBy: "ai"
+      },
+      {
+        dockId: "Dock-B2",
+        truckId: createdTrucks[6].id, // TRK-OUT-003 - Fast Track Shipping
+        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 13, 0),
+        estimatedDuration: 60,
+        status: "scheduled",
+        assignedBy: "manual"
+      },
+      {
+        dockId: "Dock-A4",
+        truckId: createdTrucks[7].id, // TRK-IN-005 - Metro Cargo
+        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 10, 30),
+        estimatedDuration: 105,
+        status: "scheduled",
+        assignedBy: "ai"
+      },
+      {
+        dockId: "Dock-C3",
+        truckId: createdTrucks[8].id, // TRK-OUT-004 - Superior Freight
+        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 14, 0),
+        estimatedDuration: 75,
+        status: "scheduled",
+        assignedBy: "ai"
+      },
+      {
+        dockId: "Dock-B3",
+        truckId: createdTrucks[9].id, // TRK-IN-006 - Reliable Haulers
+        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 11, 30),
+        estimatedDuration: 90,
+        status: "scheduled",
+        assignedBy: "ai"
+      }
+    ];
+
+    defaultDockSchedules.forEach(schedule => {
+      const id = randomUUID();
+      const createdSchedule: DockSchedule = {
+        ...schedule,
+        id,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      };
+      this.dockSchedules.set(id, createdSchedule);
+    });
+
+    // Create default labor tasks with activity types and scheduled times
     const workers = Array.from(this.workers.values());
     
     const defaultTasks: InsertLaborTask[] = [
