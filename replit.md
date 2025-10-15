@@ -1,4 +1,4 @@
-# AI Operations Dashboard
+# Inveno Dashboard
 
 ## Overview
 

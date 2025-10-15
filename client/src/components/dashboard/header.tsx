@@ -11,7 +11,7 @@ export default function DashboardHeader() {
                 </svg>
               </div>
               <div>
-                <h1 className="text-xl font-bold text-foreground" data-testid="title">AI Operations Dashboard</h1>
+                <h1 className="text-xl font-bold text-foreground" data-testid="title">Inveno Dashboard</h1>
                 <p className="text-sm text-muted-foreground">Automated Labor & Scheduling Management</p>
               </div>
             </div>
