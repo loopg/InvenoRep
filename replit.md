@@ -31,6 +31,8 @@ Preferred communication style: Simple, everyday language.
 
 **Order Wave Management**: The order wave creation tab displays a table titled "Order Waves" showing all waves with their status, priority, and order counts. The order count for each wave is a clickable link that opens a detailed dialog showing all individual orders within that wave, including customer name, item count, priority, zone, destination, and order status.
 
+**AI Rules Management**: Each tab (Labor Tasking, Truck to Dock Scheduling, Order Wave Creation) includes an "Active AI Rules" section where users can create, edit, and manage automation rules. The "+ Add Rule" button opens a dialog allowing users to either manually enter a rule name and description, or upload a text file containing multiple rules (one per line). When a rule is successfully created, a green confirmation message appears at the top of the screen and automatically disappears after 3 seconds. All newly created rules are active by default and appear immediately in the rules list.
+
 ### Backend Architecture
 
 **Technology Stack**: Node.js with Express.js framework, written in TypeScript and using ESM modules.
