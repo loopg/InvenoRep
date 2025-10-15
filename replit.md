@@ -29,6 +29,8 @@ Preferred communication style: Simple, everyday language.
 
 **Labor Schedule Visualization**: The labor tasking tab uses a Gantt chart view showing worker schedules from 8 AM to 12 PM. Tasks are displayed as horizontal bars positioned by scheduled time, with widths representing duration (rounded to nearest hour). Color coding represents activity types (Loading, Putaway, Picking, Unloading) without status indicators.
 
+**Order Wave Management**: The order wave creation tab displays a table titled "Order Waves" showing all waves with their status, priority, and order counts. The order count for each wave is a clickable link that opens a detailed dialog showing all individual orders within that wave, including customer name, item count, priority, zone, destination, and order status.
+
 ### Backend Architecture
 
 **Technology Stack**: Node.js with Express.js framework, written in TypeScript and using ESM modules.
@@ -59,6 +61,7 @@ Preferred communication style: Simple, everyday language.
 - **trucks**: Vehicle tracking for inbound/outbound logistics
 - **dockSchedules**: Time-slotted dock assignments linked to trucks
 - **orderWaves**: Order batching and wave management with priority, status, and order counts
+- **orders**: Individual orders within waves, tracking customer, items, priority, destination, and status
 - **aiRules**: Configurable automation rules for the AI agent (supports labor, scheduling, and wave types)
 - **chatMessages**: Conversation history with the AI assistant
 

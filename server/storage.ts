@@ -11,6 +11,8 @@ import {
   type InsertDockSchedule,
   type OrderWave,
   type InsertOrderWave,
+  type Order,
+  type InsertOrder,
   type AiRule,
   type InsertAiRule,
   type ChatMessage,
@@ -56,6 +58,14 @@ export interface IStorage {
   updateOrderWave(id: string, wave: Partial<OrderWave>): Promise<OrderWave | undefined>;
   deleteOrderWave(id: string): Promise<boolean>;
 
+  // Orders
+  getOrders(): Promise<Order[]>;
+  getOrder(id: string): Promise<Order | undefined>;
+  getOrdersByWaveId(waveId: string): Promise<Order[]>;
+  createOrder(order: InsertOrder): Promise<Order>;
+  updateOrder(id: string, order: Partial<Order>): Promise<Order | undefined>;
+  deleteOrder(id: string): Promise<boolean>;
+
   // AI Rules
   getAiRules(): Promise<AiRule[]>;
   getAiRule(id: string): Promise<AiRule | undefined>;
@@ -75,6 +85,7 @@ export class MemStorage implements IStorage {
   private trucks: Map<string, Truck>;
   private dockSchedules: Map<string, DockSchedule>;
   private orderWaves: Map<string, OrderWave>;
+  private orders: Map<string, Order>;
   private aiRules: Map<string, AiRule>;
   private chatMessages: Map<string, ChatMessage>;
 
@@ -85,6 +96,7 @@ export class MemStorage implements IStorage {
     this.trucks = new Map();
     this.dockSchedules = new Map();
     this.orderWaves = new Map();
+    this.orders = new Map();
     this.aiRules = new Map();
     this.chatMessages = new Map();
 
@@ -741,6 +753,158 @@ export class MemStorage implements IStorage {
     ];
 
     defaultTasks.forEach(task => this.createLaborTask(task));
+
+    // Create order waves with orders
+    const wave1Id = randomUUID();
+    const wave1: OrderWave = {
+      id: wave1Id,
+      waveName: "Morning Priority Pick",
+      waveNumber: "WAVE-001",
+      priority: "high",
+      status: "in-progress",
+      zone: "Zone A",
+      orderCount: 8,
+      assignedBy: "ai",
+      estimatedDuration: 120,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.orderWaves.set(wave1Id, wave1);
+
+    // Orders for Wave 1
+    const wave1Orders: InsertOrder[] = [
+      { orderNumber: "ORD-1001", waveId: wave1Id, customerName: "Tech Solutions Inc", itemCount: 12, priority: "high", zone: "Zone A", destination: "Building A", status: "picking" },
+      { orderNumber: "ORD-1002", waveId: wave1Id, customerName: "Global Supplies Co", itemCount: 8, priority: "high", zone: "Zone A", destination: "Building B", status: "picking" },
+      { orderNumber: "ORD-1003", waveId: wave1Id, customerName: "Metro Retailers", itemCount: 15, priority: "high", zone: "Zone A", destination: "Warehouse 5", status: "picking" },
+      { orderNumber: "ORD-1004", waveId: wave1Id, customerName: "City Wholesale", itemCount: 6, priority: "medium", zone: "Zone A", destination: "Building C", status: "picking" },
+      { orderNumber: "ORD-1005", waveId: wave1Id, customerName: "Prime Distributors", itemCount: 20, priority: "high", zone: "Zone A", destination: "Dock 12", status: "pending" },
+      { orderNumber: "ORD-1006", waveId: wave1Id, customerName: "Express Logistics", itemCount: 9, priority: "medium", zone: "Zone A", destination: "Zone C", status: "pending" },
+      { orderNumber: "ORD-1007", waveId: wave1Id, customerName: "Quality Goods Ltd", itemCount: 14, priority: "high", zone: "Zone A", destination: "Building D", status: "pending" },
+      { orderNumber: "ORD-1008", waveId: wave1Id, customerName: "Fast Track Supply", itemCount: 11, priority: "medium", zone: "Zone A", destination: "Warehouse 3", status: "pending" }
+    ];
+    wave1Orders.forEach(order => this.createOrder(order));
+
+    const wave2Id = randomUUID();
+    const wave2: OrderWave = {
+      id: wave2Id,
+      waveName: "Zone B Standard Batch",
+      waveNumber: "WAVE-002",
+      priority: "medium",
+      status: "in-progress",
+      zone: "Zone B",
+      orderCount: 12,
+      assignedBy: "ai",
+      estimatedDuration: 90,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.orderWaves.set(wave2Id, wave2);
+
+    // Orders for Wave 2
+    const wave2Orders: InsertOrder[] = [
+      { orderNumber: "ORD-2001", waveId: wave2Id, customerName: "Northeast Traders", itemCount: 7, priority: "medium", zone: "Zone B", destination: "Building E", status: "picking" },
+      { orderNumber: "ORD-2002", waveId: wave2Id, customerName: "Regional Supply Hub", itemCount: 10, priority: "medium", zone: "Zone B", destination: "Warehouse 7", status: "picking" },
+      { orderNumber: "ORD-2003", waveId: wave2Id, customerName: "Direct Market Inc", itemCount: 5, priority: "low", zone: "Zone B", destination: "Building F", status: "picking" },
+      { orderNumber: "ORD-2004", waveId: wave2Id, customerName: "Smart Retail Group", itemCount: 13, priority: "medium", zone: "Zone B", destination: "Zone A", status: "pending" },
+      { orderNumber: "ORD-2005", waveId: wave2Id, customerName: "Unified Distributors", itemCount: 8, priority: "medium", zone: "Zone B", destination: "Dock 8", status: "pending" },
+      { orderNumber: "ORD-2006", waveId: wave2Id, customerName: "Coastal Merchants", itemCount: 16, priority: "low", zone: "Zone B", destination: "Building G", status: "pending" },
+      { orderNumber: "ORD-2007", waveId: wave2Id, customerName: "Premium Goods Co", itemCount: 9, priority: "medium", zone: "Zone B", destination: "Warehouse 2", status: "pending" },
+      { orderNumber: "ORD-2008", waveId: wave2Id, customerName: "Value Chain Partners", itemCount: 12, priority: "medium", zone: "Zone B", destination: "Building H", status: "pending" },
+      { orderNumber: "ORD-2009", waveId: wave2Id, customerName: "Quick Ship Services", itemCount: 6, priority: "low", zone: "Zone B", destination: "Dock 15", status: "pending" },
+      { orderNumber: "ORD-2010", waveId: wave2Id, customerName: "Standard Supply Co", itemCount: 11, priority: "medium", zone: "Zone B", destination: "Zone C", status: "pending" },
+      { orderNumber: "ORD-2011", waveId: wave2Id, customerName: "Midwest Logistics", itemCount: 14, priority: "low", zone: "Zone B", destination: "Warehouse 9", status: "pending" },
+      { orderNumber: "ORD-2012", waveId: wave2Id, customerName: "Central Wholesale", itemCount: 7, priority: "medium", zone: "Zone B", destination: "Building I", status: "pending" }
+    ];
+    wave2Orders.forEach(order => this.createOrder(order));
+
+    const wave3Id = randomUUID();
+    const wave3: OrderWave = {
+      id: wave3Id,
+      waveName: "Afternoon Express",
+      waveNumber: "WAVE-003",
+      priority: "high",
+      status: "pending",
+      zone: "Zone C",
+      orderCount: 5,
+      assignedBy: "manual",
+      estimatedDuration: 60,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.orderWaves.set(wave3Id, wave3);
+
+    // Orders for Wave 3
+    const wave3Orders: InsertOrder[] = [
+      { orderNumber: "ORD-3001", waveId: wave3Id, customerName: "Rapid Response Inc", itemCount: 18, priority: "high", zone: "Zone C", destination: "Building J", status: "pending" },
+      { orderNumber: "ORD-3002", waveId: wave3Id, customerName: "Priority Freight", itemCount: 22, priority: "high", zone: "Zone C", destination: "Dock 20", status: "pending" },
+      { orderNumber: "ORD-3003", waveId: wave3Id, customerName: "Express Delivery Co", itemCount: 10, priority: "high", zone: "Zone C", destination: "Warehouse 11", status: "pending" },
+      { orderNumber: "ORD-3004", waveId: wave3Id, customerName: "Same Day Logistics", itemCount: 15, priority: "high", zone: "Zone C", destination: "Building K", status: "pending" },
+      { orderNumber: "ORD-3005", waveId: wave3Id, customerName: "Urgent Cargo Services", itemCount: 12, priority: "high", zone: "Zone C", destination: "Zone A", status: "pending" }
+    ];
+    wave3Orders.forEach(order => this.createOrder(order));
+
+    const wave4Id = randomUUID();
+    const wave4: OrderWave = {
+      id: wave4Id,
+      waveName: "Zone A Bulk Processing",
+      waveNumber: "WAVE-004",
+      priority: "low",
+      status: "pending",
+      zone: "Zone A",
+      orderCount: 15,
+      assignedBy: "ai",
+      estimatedDuration: 180,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.orderWaves.set(wave4Id, wave4);
+
+    // Orders for Wave 4
+    const wave4Orders: InsertOrder[] = [
+      { orderNumber: "ORD-4001", waveId: wave4Id, customerName: "Bulk Supplies Inc", itemCount: 25, priority: "low", zone: "Zone A", destination: "Warehouse 1", status: "pending" },
+      { orderNumber: "ORD-4002", waveId: wave4Id, customerName: "Economy Traders", itemCount: 8, priority: "low", zone: "Zone A", destination: "Building L", status: "pending" },
+      { orderNumber: "ORD-4003", waveId: wave4Id, customerName: "Standard Wholesale", itemCount: 12, priority: "low", zone: "Zone A", destination: "Dock 5", status: "pending" },
+      { orderNumber: "ORD-4004", waveId: wave4Id, customerName: "General Distributors", itemCount: 9, priority: "low", zone: "Zone A", destination: "Building M", status: "pending" },
+      { orderNumber: "ORD-4005", waveId: wave4Id, customerName: "Basic Goods Co", itemCount: 14, priority: "low", zone: "Zone A", destination: "Warehouse 4", status: "pending" },
+      { orderNumber: "ORD-4006", waveId: wave4Id, customerName: "Simple Supply Chain", itemCount: 6, priority: "low", zone: "Zone A", destination: "Zone B", status: "pending" },
+      { orderNumber: "ORD-4007", waveId: wave4Id, customerName: "Regular Logistics", itemCount: 11, priority: "low", zone: "Zone A", destination: "Building N", status: "pending" },
+      { orderNumber: "ORD-4008", waveId: wave4Id, customerName: "Common Carriers", itemCount: 13, priority: "low", zone: "Zone A", destination: "Dock 18", status: "pending" },
+      { orderNumber: "ORD-4009", waveId: wave4Id, customerName: "Everyday Freight", itemCount: 7, priority: "low", zone: "Zone A", destination: "Warehouse 6", status: "pending" },
+      { orderNumber: "ORD-4010", waveId: wave4Id, customerName: "Routine Shippers", itemCount: 10, priority: "low", zone: "Zone A", destination: "Building O", status: "pending" },
+      { orderNumber: "ORD-4011", waveId: wave4Id, customerName: "Normal Trade Co", itemCount: 15, priority: "low", zone: "Zone A", destination: "Zone C", status: "pending" },
+      { orderNumber: "ORD-4012", waveId: wave4Id, customerName: "Typical Supply Inc", itemCount: 8, priority: "low", zone: "Zone A", destination: "Building P", status: "pending" },
+      { orderNumber: "ORD-4013", waveId: wave4Id, customerName: "Average Wholesale", itemCount: 12, priority: "low", zone: "Zone A", destination: "Dock 22", status: "pending" },
+      { orderNumber: "ORD-4014", waveId: wave4Id, customerName: "Standard Merchants", itemCount: 9, priority: "low", zone: "Zone A", destination: "Warehouse 8", status: "pending" },
+      { orderNumber: "ORD-4015", waveId: wave4Id, customerName: "Basic Logistics Hub", itemCount: 11, priority: "low", zone: "Zone A", destination: "Building Q", status: "pending" }
+    ];
+    wave4Orders.forEach(order => this.createOrder(order));
+
+    const wave5Id = randomUUID();
+    const wave5: OrderWave = {
+      id: wave5Id,
+      waveName: "Zone C Completed Batch",
+      waveNumber: "WAVE-005",
+      priority: "medium",
+      status: "completed",
+      zone: "Zone C",
+      orderCount: 6,
+      assignedBy: "ai",
+      estimatedDuration: 75,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.orderWaves.set(wave5Id, wave5);
+
+    // Orders for Wave 5 (completed)
+    const wave5Orders: InsertOrder[] = [
+      { orderNumber: "ORD-5001", waveId: wave5Id, customerName: "Complete Solutions", itemCount: 10, priority: "medium", zone: "Zone C", destination: "Building R", status: "shipped" },
+      { orderNumber: "ORD-5002", waveId: wave5Id, customerName: "Finished Goods Co", itemCount: 14, priority: "medium", zone: "Zone C", destination: "Warehouse 10", status: "shipped" },
+      { orderNumber: "ORD-5003", waveId: wave5Id, customerName: "Done Distributors", itemCount: 8, priority: "medium", zone: "Zone C", destination: "Dock 25", status: "shipped" },
+      { orderNumber: "ORD-5004", waveId: wave5Id, customerName: "Ready Retailers", itemCount: 12, priority: "medium", zone: "Zone C", destination: "Building S", status: "shipped" },
+      { orderNumber: "ORD-5005", waveId: wave5Id, customerName: "Shipped Supply Inc", itemCount: 9, priority: "medium", zone: "Zone C", destination: "Zone B", status: "shipped" },
+      { orderNumber: "ORD-5006", waveId: wave5Id, customerName: "Delivered Logistics", itemCount: 11, priority: "medium", zone: "Zone C", destination: "Warehouse 12", status: "shipped" }
+    ];
+    wave5Orders.forEach(order => this.createOrder(order));
   }
 
   // Users
@@ -906,6 +1070,43 @@ export class MemStorage implements IStorage {
 
   async deleteOrderWave(id: string): Promise<boolean> {
     return this.orderWaves.delete(id);
+  }
+
+  // Orders
+  async getOrders(): Promise<Order[]> {
+    return Array.from(this.orders.values());
+  }
+
+  async getOrder(id: string): Promise<Order | undefined> {
+    return this.orders.get(id);
+  }
+
+  async getOrdersByWaveId(waveId: string): Promise<Order[]> {
+    return Array.from(this.orders.values()).filter(order => order.waveId === waveId);
+  }
+
+  async createOrder(insertOrder: InsertOrder): Promise<Order> {
+    const id = randomUUID();
+    const order: Order = { 
+      ...insertOrder, 
+      id,
+      createdAt: new Date()
+    };
+    this.orders.set(id, order);
+    return order;
+  }
+
+  async updateOrder(id: string, order: Partial<Order>): Promise<Order | undefined> {
+    const existing = this.orders.get(id);
+    if (!existing) return undefined;
+    
+    const updated = { ...existing, ...order };
+    this.orders.set(id, updated);
+    return updated;
+  }
+
+  async deleteOrder(id: string): Promise<boolean> {
+    return this.orders.delete(id);
   }
 
   // AI Rules
