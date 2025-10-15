@@ -316,7 +316,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Simple AI response logic based on keywords
       let response = "";
       
-      if (message.toLowerCase().includes("idle") || message.toLowerCase().includes("worker")) {
+      if (message.toLowerCase().includes("walmart") && (message.toLowerCase().includes("prioritize") || message.toLowerCase().includes("priority"))) {
+        // Find all Walmart orders
+        const allOrders = await storage.getOrders();
+        const walmartOrders = allOrders.filter(order => 
+          order.customerName.toLowerCase().includes("walmart") && !order.waveId
+        );
+        
+        if (walmartOrders.length > 0) {
+          // Create new priority wave for Walmart
+          const newWave = await storage.createOrderWave({
+            waveName: "Walmart Priority Wave",
+            waveNumber: "WAVE-001P",
+            priority: "high",
+            status: "pending",
+            zone: "All Zones",
+            orderCount: walmartOrders.length,
+            assignedBy: "ai",
+            estimatedDuration: walmartOrders.length * 10
+          });
+          
+          // Assign all Walmart orders to the new wave
+          for (const order of walmartOrders) {
+            await storage.updateOrder(order.id, { waveId: newWave.id });
+          }
+          
+          response = "I will go ahead and create a priority wave for all Walmart orders";
+        } else {
+          response = "No unassigned Walmart orders found in the system.";
+        }
+      } else if (message.toLowerCase().includes("idle") || message.toLowerCase().includes("worker")) {
         const workers = await storage.getWorkers();
         const tasks = await storage.getLaborTasks();
         
