@@ -202,6 +202,7 @@ export class MemStorage implements IStorage {
     const workers = Array.from(this.workers.values());
     
     const defaultTasks: InsertLaborTask[] = [
+      // 8 AM - Multiple activities
       {
         name: "Load Pallet A-123",
         description: "Load pallets from Zone A to outbound dock",
@@ -216,6 +217,46 @@ export class MemStorage implements IStorage {
         estimatedDuration: 45
       },
       {
+        name: "Load Container C-789",
+        description: "Load containers for shipping",
+        activityType: "loading",
+        priority: "medium",
+        status: "in-progress",
+        assignedWorkerId: workers[1]?.id || null,
+        assignedBy: "ai",
+        zone: "Zone B",
+        bay: "Bay 2",
+        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 8, 0),
+        estimatedDuration: 60
+      },
+      {
+        name: "Unload Truck T-789",
+        description: "Unload incoming truck shipment",
+        activityType: "unloading",
+        priority: "high",
+        status: "in-progress",
+        assignedWorkerId: workers[3]?.id || null,
+        assignedBy: "ai",
+        zone: "Zone C",
+        bay: "Bay 3",
+        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 8, 0),
+        estimatedDuration: 75
+      },
+      {
+        name: "Unload Delivery D-445",
+        description: "Unload morning delivery",
+        activityType: "unloading",
+        priority: "medium",
+        status: "pending",
+        assignedWorkerId: workers[4]?.id || null,
+        assignedBy: "ai",
+        zone: "Zone A",
+        bay: "Bay 5",
+        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 8, 0),
+        estimatedDuration: 50
+      },
+      // 9 AM - Multiple activities
+      {
         name: "Putaway Inventory B-456",
         description: "Move incoming inventory to storage locations",
         activityType: "putaway",
@@ -229,11 +270,51 @@ export class MemStorage implements IStorage {
         estimatedDuration: 60
       },
       {
+        name: "Putaway Stock S-112",
+        description: "Store new stock arrivals",
+        activityType: "putaway",
+        priority: "high",
+        status: "in-progress",
+        assignedWorkerId: workers[2]?.id || null,
+        assignedBy: "ai",
+        zone: "Zone A",
+        bay: "Bay 1",
+        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 9, 0),
+        estimatedDuration: 45
+      },
+      {
+        name: "Pick Orders Wave-005",
+        description: "Pick items for morning wave",
+        activityType: "picking",
+        priority: "high",
+        status: "in-progress",
+        assignedWorkerId: workers[3]?.id || null,
+        assignedBy: "ai",
+        zone: "Zone C",
+        bay: null,
+        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 9, 0),
+        estimatedDuration: 70
+      },
+      {
+        name: "Loading Pallets P-334",
+        description: "Load pallets for morning shipment",
+        activityType: "loading",
+        priority: "medium",
+        status: "pending",
+        assignedWorkerId: workers[0]?.id || null,
+        assignedBy: "manual",
+        zone: "Zone A",
+        bay: "Bay 4",
+        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 9, 0),
+        estimatedDuration: 40
+      },
+      // 10 AM - Multiple activities
+      {
         name: "Pick Orders Wave-001",
         description: "Pick items for order wave 001",
         activityType: "picking",
         priority: "high",
-        status: "pending",
+        status: "in-progress",
         assignedWorkerId: workers[2]?.id || null,
         assignedBy: "ai",
         zone: "Zone A",
@@ -242,18 +323,45 @@ export class MemStorage implements IStorage {
         estimatedDuration: 90
       },
       {
-        name: "Unload Truck T-789",
-        description: "Unload incoming truck shipment",
-        activityType: "unloading",
+        name: "Pick Orders Wave-006",
+        description: "Pick items for express orders",
+        activityType: "picking",
         priority: "high",
         status: "in-progress",
-        assignedWorkerId: workers[3]?.id || null,
+        assignedWorkerId: workers[4]?.id || null,
+        assignedBy: "ai",
+        zone: "Zone B",
+        bay: null,
+        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 10, 0),
+        estimatedDuration: 55
+      },
+      {
+        name: "Unload Truck T-991",
+        description: "Unload mid-morning delivery",
+        activityType: "unloading",
+        priority: "medium",
+        status: "pending",
+        assignedWorkerId: workers[1]?.id || null,
         assignedBy: "ai",
         zone: "Zone C",
         bay: "Bay 2",
-        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 8, 30),
-        estimatedDuration: 75
+        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 10, 0),
+        estimatedDuration: 65
       },
+      {
+        name: "Unload Container C-221",
+        description: "Unload freight container",
+        activityType: "unloading",
+        priority: "high",
+        status: "pending",
+        assignedWorkerId: workers[3]?.id || null,
+        assignedBy: "ai",
+        zone: "Zone A",
+        bay: "Bay 6",
+        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 10, 0),
+        estimatedDuration: 80
+      },
+      // 11 AM - Multiple activities
       {
         name: "Load Shipment S-321",
         description: "Load pallets for outbound shipment",
@@ -268,6 +376,46 @@ export class MemStorage implements IStorage {
         estimatedDuration: 50
       },
       {
+        name: "Load Freight F-556",
+        description: "Load freight for transport",
+        activityType: "loading",
+        priority: "high",
+        status: "pending",
+        assignedWorkerId: workers[0]?.id || null,
+        assignedBy: "ai",
+        zone: "Zone A",
+        bay: "Bay 1",
+        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 11, 0),
+        estimatedDuration: 70
+      },
+      {
+        name: "Putaway Items I-778",
+        description: "Store processed items",
+        activityType: "putaway",
+        priority: "low",
+        status: "pending",
+        assignedWorkerId: workers[2]?.id || null,
+        assignedBy: "ai",
+        zone: "Zone C",
+        bay: "Bay 3",
+        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 11, 0),
+        estimatedDuration: 35
+      },
+      {
+        name: "Pick Orders Wave-007",
+        description: "Pick items for noon batch",
+        activityType: "picking",
+        priority: "medium",
+        status: "pending",
+        assignedWorkerId: workers[1]?.id || null,
+        assignedBy: "ai",
+        zone: "Zone B",
+        bay: null,
+        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 11, 0),
+        estimatedDuration: 60
+      },
+      // 1 PM - Multiple activities
+      {
         name: "Pick Orders Wave-002",
         description: "Pick items for order wave 002",
         activityType: "picking",
@@ -280,6 +428,46 @@ export class MemStorage implements IStorage {
         scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 13, 0),
         estimatedDuration: 80
       },
+      {
+        name: "Pick Express E-112",
+        description: "Pick express shipping orders",
+        activityType: "picking",
+        priority: "high",
+        status: "pending",
+        assignedWorkerId: workers[3]?.id || null,
+        assignedBy: "ai",
+        zone: "Zone C",
+        bay: null,
+        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 13, 0),
+        estimatedDuration: 45
+      },
+      {
+        name: "Load Afternoon L-889",
+        description: "Load afternoon shipments",
+        activityType: "loading",
+        priority: "medium",
+        status: "pending",
+        assignedWorkerId: workers[2]?.id || null,
+        assignedBy: "ai",
+        zone: "Zone B",
+        bay: "Bay 5",
+        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 13, 0),
+        estimatedDuration: 55
+      },
+      {
+        name: "Unload Truck T-334",
+        description: "Unload afternoon delivery",
+        activityType: "unloading",
+        priority: "medium",
+        status: "pending",
+        assignedWorkerId: workers[4]?.id || null,
+        assignedBy: "ai",
+        zone: "Zone A",
+        bay: "Bay 2",
+        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 13, 0),
+        estimatedDuration: 60
+      },
+      // 2 PM - Multiple activities
       {
         name: "Putaway Stock P-999",
         description: "Store received items in designated locations",
@@ -294,6 +482,33 @@ export class MemStorage implements IStorage {
         estimatedDuration: 40
       },
       {
+        name: "Putaway Returns R-445",
+        description: "Process and store returns",
+        activityType: "putaway",
+        priority: "medium",
+        status: "pending",
+        assignedWorkerId: workers[0]?.id || null,
+        assignedBy: "ai",
+        zone: "Zone A",
+        bay: "Bay 1",
+        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 14, 0),
+        estimatedDuration: 50
+      },
+      {
+        name: "Loading PM Shipment",
+        description: "Load PM outbound shipment",
+        activityType: "loading",
+        priority: "high",
+        status: "pending",
+        assignedWorkerId: workers[3]?.id || null,
+        assignedBy: "ai",
+        zone: "Zone C",
+        bay: "Bay 3",
+        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 14, 0),
+        estimatedDuration: 65
+      },
+      // 3 PM - Multiple activities
+      {
         name: "Unload Delivery D-555",
         description: "Unload delivery truck",
         activityType: "unloading",
@@ -305,6 +520,45 @@ export class MemStorage implements IStorage {
         bay: "Bay 6",
         scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 15, 0),
         estimatedDuration: 65
+      },
+      {
+        name: "Unload Late Arrival",
+        description: "Unload late afternoon truck",
+        activityType: "unloading",
+        priority: "low",
+        status: "pending",
+        assignedWorkerId: workers[1]?.id || null,
+        assignedBy: "ai",
+        zone: "Zone B",
+        bay: "Bay 4",
+        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 15, 0),
+        estimatedDuration: 45
+      },
+      {
+        name: "Pick Final Wave",
+        description: "Pick final wave for the day",
+        activityType: "picking",
+        priority: "medium",
+        status: "pending",
+        assignedWorkerId: workers[4]?.id || null,
+        assignedBy: "ai",
+        zone: "Zone A",
+        bay: null,
+        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 15, 0),
+        estimatedDuration: 70
+      },
+      {
+        name: "Load End of Day",
+        description: "Load end of day shipments",
+        activityType: "loading",
+        priority: "medium",
+        status: "pending",
+        assignedWorkerId: workers[0]?.id || null,
+        assignedBy: "ai",
+        zone: "Zone A",
+        bay: "Bay 1",
+        scheduledTime: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 15, 0),
+        estimatedDuration: 50
       }
     ];
 
