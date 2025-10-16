@@ -316,7 +316,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Simple AI response logic based on keywords
       let response = "";
       
-      if (message.toLowerCase().includes("walmart") && (message.toLowerCase().includes("prioritize") || message.toLowerCase().includes("priority"))) {
+      // Check for dock unavailability commands
+      if (message.toLowerCase().includes("unavailable") || message.toLowerCase().includes("closed")) {
+        // Extract dock ID using regex (matches patterns like "Dock-A1", "Dock A1", "Dock - A1", "dock-a1", etc.)
+        const dockMatch = message.match(/dock[\s\-]*([a-zA-Z]\d+)/i);
+        
+        if (dockMatch) {
+          const dockId = `Dock-${dockMatch[1].toUpperCase()}`;
+          const schedules = await storage.getDockSchedules();
+          
+          // Find and delete all schedules for this dock
+          const schedulesToDelete = schedules.filter(s => s.dockId === dockId);
+          
+          if (schedulesToDelete.length > 0) {
+            for (const schedule of schedulesToDelete) {
+              await storage.deleteDockSchedule(schedule.id);
+            }
+            
+            response = `I've marked ${dockId} as unavailable and removed ${schedulesToDelete.length} scheduled appointment(s) from that dock. The available docks count has been updated.`;
+          } else {
+            response = `${dockId} has no scheduled appointments to remove. It's already available or was not in use.`;
+          }
+        } else {
+          response = "I couldn't identify which dock you're referring to. Please specify a dock ID like 'Dock-A1' or 'Dock-B2'.";
+        }
+      } 
+      // Check for Walmart prioritization commands
+      else if (message.toLowerCase().includes("walmart") && (message.toLowerCase().includes("prioritize") || message.toLowerCase().includes("priority"))) {
         // Find all Walmart orders
         const allOrders = await storage.getOrders();
         const walmartOrders = allOrders.filter(order => 
@@ -324,10 +350,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         );
         
         if (walmartOrders.length > 0) {
+          // Generate a unique wave number
+          const existingWaves = await storage.getOrderWaves();
+          const waveNumbers = existingWaves.map(w => w.waveNumber);
+          let waveCounter = 1;
+          let waveNumber = `WAVE-${String(waveCounter).padStart(3, '0')}P`;
+          while (waveNumbers.includes(waveNumber)) {
+            waveCounter++;
+            waveNumber = `WAVE-${String(waveCounter).padStart(3, '0')}P`;
+          }
+          
           // Create new priority wave for Walmart
           const newWave = await storage.createOrderWave({
             waveName: "Walmart Priority Wave",
-            waveNumber: "WAVE-001P",
+            waveNumber: waveNumber,
             priority: "high",
             status: "pending",
             zone: "All Zones",
@@ -338,14 +374,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
           
           // Assign all Walmart orders to the new wave
           for (const order of walmartOrders) {
-            await storage.updateOrder(order.id, { waveId: newWave.id });
+            await storage.updateOrder(order.id, { waveId: newWave.id, priority: "high" });
           }
           
-          response = "I will go ahead and create a priority wave for all Walmart orders";
+          response = `I've created a high-priority wave (${waveNumber}) with ${walmartOrders.length} Walmart orders. The wave is ready for processing and all counts have been updated.`;
         } else {
-          response = "No unassigned Walmart orders found in the system.";
+          response = "No unassigned Walmart orders found in the system. All Walmart orders may already be assigned to waves.";
         }
-      } else if (message.toLowerCase().includes("idle") || message.toLowerCase().includes("worker")) {
+      } 
+      // Check for idle worker commands
+      else if (message.toLowerCase().includes("idle") || message.toLowerCase().includes("worker")) {
         const workers = await storage.getWorkers();
         const tasks = await storage.getLaborTasks();
         
@@ -359,14 +397,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         } else {
           response = "All active workers are currently assigned to tasks.";
         }
-      } else if (message.toLowerCase().includes("rule") || message.toLowerCase().includes("create")) {
+      } 
+      // Check for rule creation commands
+      else if (message.toLowerCase().includes("rule") || message.toLowerCase().includes("create")) {
         response = "I can help you create a new rule. Please specify:\n1. What condition should trigger the rule?\n2. What action should be taken?\n3. Should this apply to labor tasks or scheduling?";
-      } else if (message.toLowerCase().includes("schedule") || message.toLowerCase().includes("dock")) {
+      } 
+      // Check for dock/schedule commands
+      else if (message.toLowerCase().includes("schedule") || message.toLowerCase().includes("dock")) {
         const schedules = await storage.getDockSchedules();
         const activeSchedules = schedules.filter(s => s.status === "scheduled");
         response = `There are currently ${activeSchedules.length} scheduled dock appointments today. Would you like me to optimize the schedule or show conflicts?`;
-      } else {
-        response = "I can help you with:\n• Managing worker assignments\n• Creating and managing AI rules\n• Optimizing dock schedules\n• Showing idle workers\n• Analyzing task distribution\n\nWhat would you like me to do?";
+      } 
+      // Default response
+      else {
+        response = "I can help you with:\n• Managing worker assignments\n• Creating and managing AI rules\n• Optimizing dock schedules\n• Marking docks as unavailable\n• Prioritizing customer orders\n• Showing idle workers\n• Analyzing task distribution\n\nWhat would you like me to do?";
       }
       
       // Save the chat messages

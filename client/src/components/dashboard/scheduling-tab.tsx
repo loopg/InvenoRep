@@ -14,9 +14,14 @@ export default function SchedulingTab({ dockSchedules, aiRules }: SchedulingTabP
   const inProgress = dockSchedules.filter(s => s.status === "in-progress").length;
   const aiOptimized = dockSchedules.filter(s => s.assignedBy === "ai").length;
 
-  // Mock available docks (in a real app this would come from API)
+  // Calculate unique docks being used (any status except completed)
   const totalDocks = 12;
-  const usedDocks = inProgress;
+  const activeDockIds = new Set(
+    dockSchedules
+      .filter(s => s.status !== "completed")
+      .map(s => s.dockId)
+  );
+  const usedDocks = activeDockIds.size;
   const availableDocks = totalDocks - usedDocks;
 
   return (

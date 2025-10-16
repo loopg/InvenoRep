@@ -23,6 +23,8 @@ export default function AIPanel() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/chat-messages"] });
       queryClient.invalidateQueries({ queryKey: ["/api/order-waves"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/orders"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/dock-schedules"] });
       setMessage("");
     },
   });
